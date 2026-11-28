@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html>
+    <head>
+       
+        <link rel="stylesheet" href="./style.css">
+    </head>
+    <body>
+        
+<form id="investmentForm">
+
+    <!-- SECTION A: PERSONAL INFORMATION -->
+
+    <fieldset>
+
+        <legend>Personal Information</legend>
+
+        <label for="fullName">Full Name</label>
+        <input
+            type="text"
+            id="fullName"
+            name="fullName"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            required
+        >
+
+        <label for="email">Email Address</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            required
+        >
+
+        <label for="age">Age</label>
+        <input
+            type="number"
+            id="age"
+            name="age"
+            min="18"
+            max="100"
+            required
+        >
+
+    </fieldset>
+
+
+    <!-- SECTION B: FINANCIAL INFORMATION -->
+
+    <fieldset>
+
+        <legend>Financial Information</legend>
+
+        <label for="monthlyIncome">Monthly Income (₹)</label>
+        <input
+            type="number"
+            id="monthlyIncome"
+            name="monthlyIncome"
+            min="0"
+            step="0.01"
+            required
+        >
+
+        <label for="monthlyExpenses">Monthly Expenses (₹)</label>
+        <input
+            type="number"
+            id="monthlyExpenses"
+            name="monthlyExpenses"
+            min="0"
+            step="0.01"
+            required
+        >
+
+        <label for="existingSavings">Existing Savings (₹)</label>
+        <input
+            type="number"
+            id="existingSavings"
+            name="existingSavings"
+            min="0"
+            step="0.01"
+            required
+        >
+
+        <label for="existingInvestments">Existing Investments (₹)</label>
+        <input
+            type="number"
+            id="existingInvestments"
+            name="existingInvestments"
+            min="0"
+            step="0.01"
+            required
+        >
+
+        <label for="liabilities">Outstanding Loans / Liabilities (₹)</label>
+        <input
+            type="number"
+            id="liabilities"
+            name="liabilities"
+            min="0"
+            step="0.01"
+            required
+        >
+
+        <label for="monthlyInvestment">
+            Monthly Amount Available for Investment (₹)
+        </label>
+        <input
+            type="number"
+            id="monthlyInvestment"
+            name="monthlyInvestment"
+            min="0"
+            step="0.01"
+            required
+        >
+
+        <label for="emergencyFund">Emergency Fund Availability</label>
+
+        <select id="emergencyFund" name="emergencyFund" required>
+            <option value="">Select an option</option>
+            <option value="less_than_3_months">Less than 3 months of expenses</option>
+            <option value="3_to_6_months">3–6 months of expenses</option>
+            <option value="6_to_12_months">6–12 months of expenses</option>
+            <option value="more_than_12_months">More than 12 months of expenses</option>
+            <option value="none">No emergency fund</option>
+        </select>
+
+    </fieldset>
+
+
+    <!-- SECTION C: INVESTMENT GOALS -->
+
+    <fieldset>
+
+        <legend>Investment Goals</legend>
+
+        <p>Select your investment goals:</p>
+
+        <label>
+            <input type="checkbox" name="goals" value="wealth_creation">
+            Wealth Creation
+        </label>
+
+        <label>
+            <input type="checkbox" name="goals" value="retirement">
+            Retirement Planning
+        </label>
+
+        <label>
+            <input type="checkbox" name="goals" value="house_purchase">
+            House Purchase
+        </label>
+
+        <label>
+            <input type="checkbox" name="goals" value="children_education">
+            Children's Education
+        </label>
+
+        <label>
+            <input type="checkbox" name="goals" value="short_term_savings">
+            Short-Term Savings
+        </label>
+
+        <label>
+            <input type="checkbox" name="goals" value="other">
+            Other
+        </label>
+
+        <label for="otherGoal">Specify Other Goal</label>
+        <input
+            type="text"
+            id="otherGoal"
+            name="otherGoal"
+            placeholder="Enter your goal"
+        >
+
+        <label for="investmentHorizon">Investment Horizon</label>
+
+        <select
+            id="investmentHorizon"
+            name="investmentHorizon"
+            required
+        >
+            <option value="">Select investment horizon</option>
+            <option value="less_than_1_year">Less than 1 year</option>
+            <option value="1_to_3_years">1–3 years</option>
+            <option value="3_to_5_years">3–5 years</option>
+            <option value="5_to_10_years">5–10 years</option>
+            <option value="more_than_10_years">More than 10 years</option>
+        </select>
+
+    </fieldset>
+
+
+    <!-- SECTION D: RISK ASSESSMENT -->
+
+    <fieldset>
+
+        <legend>Risk Assessment</legend>
+
+        <label for="riskTolerance">
+            How comfortable are you with investment risk?
+        </label>
+
+        <select id="riskTolerance" name="riskTolerance" required>
+            <option value="">Select your preference</option>
+            <option value="low">Low risk</option>
+            <option value="medium">Moderate risk</option>
+            <option value="high">High risk</option>
+        </select>
+
+
+        <label for="experience">
+            What is your investment experience?
+        </label>
+
+        <select id="experience" name="experience" required>
+            <option value="">Select experience</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="experienced">Experienced</option>
+        </select>
+
+
+        <label for="lossReaction">
+            How would you react if your portfolio declined by 20%?
+        </label>
+
+        <select id="lossReaction" name="lossReaction" required>
+            <option value="">Select your reaction</option>
+            <option value="sell_all">Sell all investments</option>
+            <option value="sell_some">Sell some investments</option>
+            <option value="hold">Hold existing investments</option>
+            <option value="invest_more">Consider investing more</option>
+        </select>
+
+
+        <label for="lossCapacity">
+            How much temporary investment loss could you financially withstand?
+        </label>
+
+        <select id="lossCapacity" name="lossCapacity" required>
+            <option value="">Select your capacity</option>
+            <option value="less_than_10">Less than 10%</option>
+            <option value="10_to_20">10–20%</option>
+            <option value="20_to_30">20–30%</option>
+            <option value="more_than_30">More than 30%</option>
+        </select>
+
+
+        <label for="investmentPreference">
+            What is your investment preference?
+        </label>
+
+        <select
+            id="investmentPreference"
+            name="investmentPreference"
+            required
+        >
+            <option value="">Select preference</option>
+            <option value="capital_preservation">Capital preservation</option>
+            <option value="balanced">Balanced growth</option>
+            <option value="long_term_growth">Long-term growth</option>
+        </select>
+
+
+        <label for="liquidity">
+            When might you need access to your investments?
+        </label>
+
+        <select id="liquidity" name="liquidity" required>
+            <option value="">Select requirement</option>
+            <option value="immediately">At any time</option>
+            <option value="within_1_year">Within 1 year</option>
+            <option value="1_to_3_years">Within 1–3 years</option>
+            <option value="more_than_3_years">After 3 years</option>
+        </select>
+
+    </fieldset>
+
+
+    <!-- CONSENT AND DISCLAIMER -->
+
+    <fieldset>
+
+        <legend>Privacy and Consent</legend>
+
+        <label>
+            <input
+                type="checkbox"
+                name="dataConsent"
+                value="yes"
+                required
+            >
+            I consent to the processing of my submitted
+            information for generating my educational report.
+        </label>
+
+        <label>
+            <input
+                type="checkbox"
+                name="emailConsent"
+                value="yes"
+                required
+            >
+            I agree to receive my requested report through email.
+        </label>
+
+        <p>
+            InvestWise AI is an educational investment
+            allocation simulator. It does not guarantee
+            returns or provide regulated investment advice.
+        </p>
+
+        <label>
+            <input
+                type="checkbox"
+                name="disclaimerConsent"
+                value="yes"
+                required
+            >
+            I understand the educational nature and risks
+            of this platform.
+        </label>
+
+    </fieldset>
+
+
+    <!-- SUBMIT BUTTON -->
+
+    <button type="submit">
+        Generate My Investment Report
+    </button>
+
+</form>
+
+        <script src="script.js"></script>
+    </body>
+</html>

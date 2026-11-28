@@ -1,0 +1,442 @@
+
+/* =================================
+   01. GLOBAL STYLES
+================================= */
+
+:root {
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --navy: #102a43;
+    --background: #f5f8fa;
+    --white: #ffffff;
+    --text: #243b53;
+    --muted: #627d98;
+    --border: #d9e2ec;
+    --success: #15803d;
+
+    --shadow: 0 8px 30px rgba(16, 42, 67, 0.07);
+
+    --radius: 12px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+.container {
+    width: min(1120px, 90%);
+    margin: 0 auto;
+}
+
+
+/* =================================
+   02. NAVIGATION
+================================= */
+
+header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+nav {
+    width: min(1120px, 90%);
+    margin: auto;
+    min-height: 75px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+    gap: 30px;
+}
+
+nav ul a {
+    color: var(--text);
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+nav ul a:hover {
+    color: var(--primary);
+}
+
+nav > a {
+    background: var(--primary);
+    color: var(--white);
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+nav > a:hover {
+    background: var(--primary-dark);
+}
+
+
+/* =================================
+   03. HERO SECTION
+================================= */
+
+#home {
+    min-height: 500px;
+    padding: 110px 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    background: linear-gradient(
+        135deg,
+        #e6f4f1,
+        #f5f8fa
+    );
+}
+
+#home h1 {
+    max-width: 800px;
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.15;
+    color: var(--navy);
+    margin-bottom: 22px;
+}
+
+#home p {
+    max-width: 650px;
+    color: var(--muted);
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+
+#home a {
+    display: inline-block;
+    background: var(--primary);
+    color: var(--white);
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+#home a:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+ 
+
+/* =================================
+   04. ABOUT SECTION
+================================= */
+
+#about {
+    padding: 80px 20px;
+    text-align: center;
+    background: var(--white);
+}
+
+#about h2 {
+    font-size: 32px;
+    color: var(--navy);
+    margin-bottom: 18px;
+}
+
+#about p {
+    max-width: 750px;
+    margin: auto;
+    color: var(--muted);
+    font-size: 17px;
+}
+
+
+/* =================================
+   05. ASSESSMENT SECTION
+================================= */
+
+#assessment {
+    padding: 80px 20px;
+}
+
+#assessment > h2,
+#assessment > p {
+    text-align: center;
+}
+
+#assessment > h2 {
+    font-size: 34px;
+    color: var(--navy);
+    margin-bottom: 12px;
+}
+
+#assessment > p {
+    color: var(--muted);
+    margin-bottom: 40px;
+}
+
+#investmentForm {
+    max-width: 850px;
+    margin: auto;
+}
+
+fieldset {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    padding: 30px;
+    margin-bottom: 25px;
+
+    box-shadow: var(--shadow);
+}
+
+legend {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--primary);
+    padding: 0 10px;
+}
+
+fieldset > label {
+    display: block;
+    font-weight: 600;
+    margin: 18px 0 8px;
+    color: var(--text);
+}
+
+fieldset p {
+    margin: 12px 0;
+    color: var(--muted);
+}
+
+/* =================================
+   06. INPUT FIELDS
+================================= */
+
+input[type="text"],
+input[type="email"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 13px 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: var(--white);
+    color: var(--text);
+
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--primary);
+
+    box-shadow: 0 0 0 3px
+        rgba(15, 118, 110, 0.12);
+}
+
+input::placeholder {
+    color: #9fb3c8;
+}
+
+/* Checkboxes */
+
+input[type="checkbox"] {
+    accent-color: var(--primary);
+    margin-right: 8px;
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+}
+
+/* Checkbox labels */
+
+fieldset label:has(input[type="checkbox"]) {
+    display: block;
+    font-weight: 400;
+    margin: 14px 0;
+}
+
+/* =================================
+   07. BUTTON AND CONFIRMATION
+================================= */
+
+button[type="submit"] {
+    width: 100%;
+    padding: 16px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: var(--primary);
+    color: var(--white);
+
+    font-size: 17px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button[type="submit"]:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+#confirmation {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 30px;
+
+    text-align: center;
+
+    background: #ecfdf5;
+    border: 1px solid #86efac;
+    border-radius: var(--radius);
+}
+
+#confirmation[hidden] {
+    display: none;
+}
+
+/* =================================
+   08. FOOTER
+================================= */
+
+footer {
+    padding: 35px 20px;
+    background: var(--navy);
+    color: var(--white);
+    text-align: center;
+}
+
+footer p {
+    margin: 7px 0;
+    font-size: 14px;
+    color: #cbd5e1;
+}
+
+/* =================================
+   09. RESPONSIVE DESIGN
+================================= */
+
+/* Tablets */
+
+@media (max-width: 768px) {
+
+    nav {
+        flex-wrap: wrap;
+        padding: 15px 0;
+        gap: 15px;
+    }
+
+    nav ul {
+        gap: 15px;
+    }
+
+    #home {
+        padding: 80px 20px;
+    }
+
+    #home h1 {
+        font-size: 38px;
+    }
+
+    #assessment {
+        padding: 55px 15px;
+    }
+
+    fieldset {
+        padding: 22px;
+    }
+
+}
+
+
+/* Mobile phones */
+
+@media (max-width: 480px) {
+
+    nav {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    nav ul {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    nav > a {
+        width: 100%;
+        text-align: center;
+    }
+
+    #home {
+        min-height: 400px;
+        padding: 65px 15px;
+    }
+
+    #home h1 {
+        font-size: 32px;
+    }
+
+    #home p {
+        font-size: 16px;
+    }
+
+    #about h2,
+    #assessment > h2 {
+        font-size: 27px;
+    }
+
+    fieldset {
+        padding: 18px;
+    }
+
+    legend {
+        font-size: 18px;
+    }
+
+}
