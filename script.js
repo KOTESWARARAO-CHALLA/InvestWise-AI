@@ -3,9 +3,12 @@
 // INVESTWISE AI - FORM SUBMISSION
 // ==========================================
 
-// n8n Webhook URL (Testing)
+// n8n Webhook URL - TESTING
 const WEBHOOK_URL =
     "https://koti.app.n8n.cloud/webhook-test/investwise-submission";
+
+// For production, use:
+// https://koti.app.n8n.cloud/webhook/investwise-submission
 
 let isSubmitting = false;
 
@@ -37,23 +40,27 @@ function initializeInvestWise() {
         // Native HTML validation
         if (!investmentForm.reportValidity()) return;
 
-        // Custom validations
+        // Custom validation
         if (!validateFinancialInformation()) return;
         if (!validateInvestmentGoals()) return;
         if (!validateConsent()) return;
 
-        // Collect user information
+        // Collect form data
         let userData = collectFormData();
 
         // Normalize financial values
         userData = normalizeFinancialData(userData);
 
-        // Add submission timestamp
+        // Add timestamp
         userData.submittedAt = new Date().toISOString();
 
         // Prevent duplicate submissions
         isSubmitting = true;
+
         setButtonState(true);
+
+        // Display processing screen
+        showProcessingMessage();
 
         try {
 
@@ -75,35 +82,41 @@ function initializeInvestWise() {
 
             // Check HTTP response
             if (!response.ok) {
+
                 throw new Error(
                     `Submission failed. HTTP ${response.status}`
                 );
+
             }
 
             // ==================================
-            // 3. CONFIRM N8N ACCEPTED REQUEST
+            // 3. N8N ACKNOWLEDGEMENT
             // ==================================
 
-            // n8n Webhook must be configured to
-            // respond immediately.
+            // Webhook must be configured to
+            // Respond Immediately.
             //
-            // We do NOT wait for AI or Gmail.
-            // The remaining n8n workflow continues
-            // processing in the background.
+            // We do not wait for AI analysis
+            // or Gmail to finish.
 
             console.log(
-                "InvestWise AI submission accepted by n8n."
+                "InvestWise AI request accepted by n8n."
             );
 
             // ==================================
             // 4. SHOW SUCCESS SCREEN
             // ==================================
 
+            hideProcessingMessage();
+
             showSuccessMessage(userData.email);
 
         }
 
         catch (error) {
+
+            // Hide processing screen on error
+            hideProcessingMessage();
 
             console.error(
                 "InvestWise AI submission error:",
@@ -112,7 +125,7 @@ function initializeInvestWise() {
 
             showError(
                 "We couldn't submit your information. " +
-                "Please check your connection and try again."
+                "Please check your internet connection and try again."
             );
 
         }
@@ -120,6 +133,7 @@ function initializeInvestWise() {
         finally {
 
             isSubmitting = false;
+
             setButtonState(false);
 
         }
@@ -163,6 +177,7 @@ function validateFinancialInformation() {
         document.getElementById("monthlyInvestment").value
     );
 
+
     // Age validation
     if (
         !Number.isInteger(age) ||
@@ -175,7 +190,9 @@ function validateFinancialInformation() {
         );
 
         return false;
+
     }
+
 
     // Financial amount validation
     const amounts = [
@@ -200,7 +217,9 @@ function validateFinancialInformation() {
         );
 
         return false;
+
     }
+
 
     // Monthly surplus validation
     const surplus = income - expenses;
@@ -212,7 +231,9 @@ function validateFinancialInformation() {
         );
 
         return false;
+
     }
+
 
     if (monthlyInvestment > surplus) {
 
@@ -221,9 +242,12 @@ function validateFinancialInformation() {
         );
 
         return false;
+
     }
 
+
     return true;
+
 }
 
 
@@ -245,9 +269,11 @@ function validateInvestmentGoals() {
         );
 
         return false;
+
     }
 
     return true;
+
 }
 
 
@@ -266,6 +292,7 @@ function validateConsent() {
     const disclaimerConsent =
         document.querySelector('[name="disclaimerConsent"]');
 
+
     if (
         !dataConsent ||
         !emailConsent ||
@@ -280,9 +307,11 @@ function validateConsent() {
         );
 
         return false;
+
     }
 
     return true;
+
 }
 
 
@@ -301,11 +330,14 @@ function collectFormData() {
     const userData =
         Object.fromEntries(formData.entries());
 
-    // Collect all selected investment goals
+
+    // Collect all selected goals
     userData.goals =
         formData.getAll("goals");
 
+
     return userData;
+
 }
 
 
@@ -327,13 +359,16 @@ function normalizeFinancialData(userData) {
 
     ];
 
+
     numericFields.forEach(field => {
 
         userData[field] = Number(userData[field]);
 
     });
 
+
     return userData;
+
 }
 
 
@@ -360,17 +395,97 @@ function setButtonState(state) {
     submitButton.textContent = state
         ? "Submitting..."
         : "Generate My Investment Report";
+
 }
 
 
 // ==========================================
-// 8. SHOW ERROR MESSAGE
+// 8. SHOW PROCESSING SCREEN
+// ==========================================
+
+function showProcessingMessage() {
+
+    let overlay =
+        document.getElementById("processingOverlay");
+
+
+    if (!overlay) {
+
+        overlay =
+            document.createElement("div");
+
+        overlay.id = "processingOverlay";
+
+        overlay.className = "processing-overlay";
+
+        overlay.setAttribute("role", "status");
+
+        overlay.setAttribute("aria-live", "polite");
+
+
+        overlay.innerHTML = `
+
+            <div class="processing-card">
+
+                <div class="processing-spinner"></div>
+
+                <h2>Processing Your Request</h2>
+
+                <p>
+                    We're securely submitting your information.
+                    Please wait while we complete this step.
+                </p>
+
+                <div class="processing-status">
+
+                    <span class="processing-status-dot"></span>
+
+                    Submitting your assessment...
+
+                </div>
+
+            </div>
+
+        `;
+
+
+        document.body.appendChild(overlay);
+
+    }
+
+
+    overlay.hidden = false;
+
+}
+
+
+// ==========================================
+// 9. HIDE PROCESSING SCREEN
+// ==========================================
+
+function hideProcessingMessage() {
+
+    const overlay =
+        document.getElementById("processingOverlay");
+
+    if (overlay) {
+
+        overlay.hidden = true;
+
+    }
+
+}
+
+
+// ==========================================
+// 10. SHOW ERROR MESSAGE
 // ==========================================
 
 function showError(message) {
 
     let errorBox =
         document.getElementById("formError");
+
 
     if (!errorBox) {
 
@@ -379,37 +494,41 @@ function showError(message) {
 
         errorBox.id = "formError";
 
-        errorBox.style.cssText = `
-            background: #fff1f0;
-            color: #b42318;
-            padding: 15px;
-            margin: 20px auto;
-            border: 1px solid #fecdca;
-            border-radius: 8px;
-            max-width: 850px;
-            line-height: 1.6;
-        `;
+        errorBox.setAttribute("role", "alert");
+
 
         const form =
             document.getElementById("investmentForm");
 
+
         if (form && form.parentNode) {
-            form.parentNode.insertBefore(errorBox, form);
+
+            form.parentNode.insertBefore(
+                errorBox,
+                form
+            );
+
         }
 
     }
 
+
+    if (!errorBox) return;
+
     errorBox.textContent = message;
 
     errorBox.scrollIntoView({
+
         behavior: "smooth",
         block: "center"
+
     });
+
 }
 
 
 // ==========================================
-// 9. CLEAR ERROR MESSAGE
+// 11. CLEAR ERROR MESSAGE
 // ==========================================
 
 function clearError() {
@@ -418,13 +537,16 @@ function clearError() {
         document.getElementById("formError");
 
     if (errorBox) {
+
         errorBox.remove();
+
     }
+
 }
 
 
 // ==========================================
-// 10. PROFESSIONAL SUCCESS SCREEN
+// 12. PROFESSIONAL SUCCESS SCREEN
 // ==========================================
 
 function showSuccessMessage(email) {
@@ -432,9 +554,11 @@ function showSuccessMessage(email) {
     const form =
         document.getElementById("investmentForm");
 
+
     // Create confirmation section if missing
     let confirmation =
         document.getElementById("confirmation");
+
 
     if (!confirmation) {
 
@@ -442,6 +566,9 @@ function showSuccessMessage(email) {
             document.createElement("section");
 
         confirmation.id = "confirmation";
+
+        confirmation.setAttribute("aria-live", "polite");
+
 
         if (form && form.parentNode) {
 
@@ -455,14 +582,19 @@ function showSuccessMessage(email) {
             document.body.appendChild(confirmation);
 
         }
+
     }
 
-    // Hide the original form
+
+    // Hide original form
     if (form) {
+
         form.hidden = true;
+
     }
 
-    // Success screen HTML
+
+    // Build success screen
     confirmation.innerHTML = `
 
         <div class="success-card">
@@ -500,11 +632,14 @@ function showSuccessMessage(email) {
 
             </div>
 
+
             <h2>Thank you!</h2>
+
 
             <p class="success-main">
                 Your submission has been received successfully.
             </p>
+
 
             <div class="success-email-box">
 
@@ -528,10 +663,12 @@ function showSuccessMessage(email) {
 
             </div>
 
+
             <p class="success-note">
-                Please check your spam or promotions folder
-                if you don't see the email in your inbox.
+                If you don't see the email, please check
+                your spam or promotions folder.
             </p>
+
 
             <button
                 type="button"
@@ -544,11 +681,13 @@ function showSuccessMessage(email) {
 
     `;
 
+
     // Display email safely
     const emailElement =
         confirmation.querySelector(
             ".success-email-address"
         );
+
 
     if (emailElement && email) {
 
@@ -557,11 +696,13 @@ function showSuccessMessage(email) {
 
     }
 
+
     // Done button
     const doneButton =
         confirmation.querySelector(
             ".success-home-button"
         );
+
 
     if (doneButton) {
 
@@ -573,9 +714,12 @@ function showSuccessMessage(email) {
 
     }
 
-    // Show confirmation
+
+    // Show success section
     confirmation.hidden = false;
 
+
+    // Scroll to success section
     confirmation.scrollIntoView({
 
         behavior: "smooth",
@@ -587,7 +731,7 @@ function showSuccessMessage(email) {
 
 
 // ==========================================
-// 11. START APPLICATION
+// 13. START APPLICATION
 // ==========================================
 
 if (document.readyState === "loading") {
