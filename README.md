@@ -58,36 +58,26 @@ The platform explores investment allocation across the following categories:
 The actual allocation depends on the user's financial profile and risk preferences.
 
 ## 🏗️ Project Architecture
+## 🌐 Live Demo
 
-User Interface (HTML, CSS, JavaScript)
+**Live Website:** [InvestWise AI]
 
-↓
+The frontend application is deployed using GitHub Pages.
 
-Data Submission
+## 🏗️ Project Architecture
 
-↓
+- **Frontend:** HTML, CSS, JavaScript
+- **Hosting:** GitHub Pages
+- **Data Storage:** Google Sheets
+- **Workflow Automation:** n8n
+- **AI Processing:** AI integration through the automation workflow
+- **Communication:** Webhooks and email integration
 
-Google Sheets
+### Workflow
 
-↓
+User → GitHub Pages Website → n8n Webhook → Google Sheets → Financial Analysis → Email Report
 
-n8n Automation Workflow
-
-↓
-
-Financial Profile Analysis
-
-↓
-
-Investment Allocation Generation
-
-↓
-
-Email Report Delivery
-
-## 🚀 Project Status
-
-**Status:** In Development 🚧
+> Note: GitHub Pages hosts the static frontend. Backend processing and automation are handled through external services.
 
 The project is being developed incrementally, with a focus on frontend development, workflow automation, financial data processing, and AI integration.
 

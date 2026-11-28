@@ -1,11 +1,21 @@
 
-// Get the investment form
+// ==========================================
+// 1. INITIALIZE INVESTMENT FORM
+// ==========================================
+
 const investmentForm = document.getElementById("investmentForm");
 
-console.log(investmentForm);
+console.log("Investment Form:", investmentForm);
+
+const WEBHOOK_URL =
+    "https://koti.app.n8n.cloud/webhook-test/investwise-submission";
+
+let isSubmitting = false;
 
 
-const WEBHOOK_URL = "https://koti.app.n8n.cloud/webhook-test/investwise-submission";
+// ==========================================
+// 2. FORM SUBMISSION
+// ==========================================
 
 investmentForm.addEventListener("submit", async function(event) {
 
@@ -13,51 +23,83 @@ investmentForm.addEventListener("submit", async function(event) {
 
     if (isSubmitting) return;
 
+    // Validate financial information
     if (!validateFinancialInformation()) return;
+
+    // Validate investment goals
     if (!validateInvestmentGoals()) return;
+
+    // Validate consent
     if (!validateConsent()) return;
 
+
+    // Collect user information
     let userData = collectFormData();
 
+    // Convert financial values into numbers
     userData = normalizeFinancialData(userData);
 
+    // Add submission timestamp
     userData.submittedAt = new Date().toISOString();
 
+
+    // Prevent multiple submissions
     isSubmitting = true;
+
     setSubmittingState(true);
+
 
     try {
 
+        // Send data to n8n Webhook
         const response = await fetch(WEBHOOK_URL, {
 
             method: "POST",
 
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "text/plain"
             },
 
             body: JSON.stringify(userData)
 
         });
 
+
+        // Check HTTP response
         if (!response.ok) {
-            throw new Error("Submission failed");
+            throw new Error(
+                `Submission failed: HTTP ${response.status}`
+            );
         }
 
+
+        // Read n8n response
         const result = await response.json();
 
+
         if (!result.success) {
-            throw new Error("Unable to process submission");
+            throw new Error(
+                "Unable to process submission"
+            );
         }
+
 
         console.log("Submission successful:", result);
 
+
+        // Hide investment form
         investmentForm.hidden = true;
 
-        document.getElementById("confirmation").hidden = false;
 
-        document.getElementById("confirmation")
-            .scrollIntoView({ behavior: "smooth" });
+        // Display confirmation
+        const confirmation =
+            document.getElementById("confirmation");
+
+        confirmation.hidden = false;
+
+        confirmation.scrollIntoView({
+            behavior: "smooth"
+        });
 
     }
 
@@ -84,14 +126,9 @@ investmentForm.addEventListener("submit", async function(event) {
 });
 
 
-// investmentForm.addEventListener("submit", function(event) {
-
-//     // Prevent default form submission
-//     event.preventDefault();
-
-//     console.log("Form submitted successfully!");
-
-// });
+// ==========================================
+// 3. FINANCIAL INFORMATION VALIDATION
+// ==========================================
 
 function validateFinancialInformation() {
 
@@ -125,8 +162,16 @@ function validateFinancialInformation() {
 
 
     // Age validation
-    if (!Number.isInteger(age) || age < 18 || age > 100) {
-        alert("Please enter a valid age between 18 and 100.");
+    if (
+        !Number.isInteger(age) ||
+        age < 18 ||
+        age > 100
+    ) {
+
+        alert(
+            "Please enter a valid age between 18 and 100."
+        );
+
         return false;
     }
 
@@ -141,8 +186,16 @@ function validateFinancialInformation() {
         monthlyInvestment
     ];
 
-    if (amounts.some(value => !Number.isFinite(value) || value < 0)) {
-        alert("Financial amounts must be valid non-negative numbers.");
+    if (
+        amounts.some(
+            value => !Number.isFinite(value) || value < 0
+        )
+    ) {
+
+        alert(
+            "Financial amounts must be valid non-negative numbers."
+        );
+
         return false;
     }
 
@@ -151,15 +204,23 @@ function validateFinancialInformation() {
     const surplus = income - expenses;
 
     if (monthlyInvestment > surplus) {
+
         alert(
             "Your monthly investment amount exceeds your income after expenses. Please review your information."
         );
+
         return false;
     }
 
 
     return true;
+
 }
+
+
+// ==========================================
+// 4. INVESTMENT GOALS VALIDATION
+// ==========================================
 
 function validateInvestmentGoals() {
 
@@ -169,13 +230,21 @@ function validateInvestmentGoals() {
 
     if (selectedGoals.length === 0) {
 
-        alert("Please select at least one investment goal.");
+        alert(
+            "Please select at least one investment goal."
+        );
 
         return false;
     }
 
     return true;
+
 }
+
+
+// ==========================================
+// 5. CONSENT VALIDATION
+// ==========================================
 
 function validateConsent() {
 
@@ -195,38 +264,48 @@ function validateConsent() {
         !disclaimerConsent.checked
     ) {
 
-        alert("Please complete all required consent confirmations.");
+        alert(
+            "Please complete all required consent confirmations."
+        );
 
         return false;
     }
 
     return true;
+
 }
+
+
+// ==========================================
+// 6. COLLECT FORM DATA
+// ==========================================
 
 function collectFormData() {
 
     const formData = new FormData(investmentForm);
 
-    const userData = Object.fromEntries(formData.entries());
+    const userData = Object.fromEntries(
+        formData.entries()
+    );
 
-    return userData;
-}
-
-function collectFormData() {
-
-    const formData = new FormData(investmentForm);
-
-    const userData = Object.fromEntries(formData.entries());
 
     // Collect all selected investment goals
     userData.goals = formData.getAll("goals");
 
+
     return userData;
+
 }
+
+
+// ==========================================
+// 7. NORMALIZE FINANCIAL DATA
+// ==========================================
 
 function normalizeFinancialData(userData) {
 
     const numericFields = [
+
         "age",
         "monthlyIncome",
         "monthlyExpenses",
@@ -234,70 +313,40 @@ function normalizeFinancialData(userData) {
         "existingInvestments",
         "liabilities",
         "monthlyInvestment"
+
     ];
 
+
     numericFields.forEach(field => {
+
         userData[field] = Number(userData[field]);
+
     });
 
+
     return userData;
+
 }
 
-let isSubmitting = false;
+
+// ==========================================
+// 8. SUBMIT BUTTON STATE
+// ==========================================
 
 function setSubmittingState(state) {
 
     const submitButton =
-        investmentForm.querySelector('button[type="submit"]');
+        investmentForm.querySelector(
+            'button[type="submit"]'
+        );
+
 
     submitButton.disabled = state;
 
     submitButton.textContent = state
+
         ? "Processing..."
+
         : "Generate My Investment Report";
 
 }
-
-investmentForm.addEventListener("submit", function(event) {
-
-    event.preventDefault();
-
-    if (isSubmitting) {
-        return;
-    }
-
-    // Validate financial information
-    if (!validateFinancialInformation()) {
-        return;
-    }
-
-    // Validate investment goals
-    if (!validateInvestmentGoals()) {
-        return;
-    }
-
-    // Validate consent
-    if (!validateConsent()) {
-        return;
-    }
-
-    // Collect user information
-    let userData = collectFormData();
-
-    // Normalize financial values
-    userData = normalizeFinancialData(userData);
-
-    // Add submission timestamp
-    userData.submittedAt = new Date().toISOString();
-
-    // Temporary testing
-    console.log("Validated User Data:", userData);
-
-    // Prevent repeated submissions
-    isSubmitting = true;
-
-    setSubmittingState(true);
-
-    alert("Form validation successful!");
-
-});
