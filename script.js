@@ -1,12 +1,9 @@
 
 // ==========================================
-// 1. INITIALIZE INVESTMENT FORM
+// INVESTWISE AI - FORM SUBMISSION
 // ==========================================
 
-const investmentForm = document.getElementById("investmentForm");
-
-console.log("Investment Form:", investmentForm);
-
+// n8n Webhook URL (Testing)
 const WEBHOOK_URL =
     "https://koti.app.n8n.cloud/webhook-test/investwise-submission";
 
@@ -14,120 +11,126 @@ let isSubmitting = false;
 
 
 // ==========================================
-// 2. FORM SUBMISSION
+// 1. INITIALIZE APPLICATION
 // ==========================================
 
-investmentForm.addEventListener("submit", async function(event) {
+function initializeInvestWise() {
 
-    event.preventDefault();
+    const investmentForm =
+        document.getElementById("investmentForm");
 
-    if (isSubmitting) return;
+    if (!investmentForm) {
+        console.error("Investment form not found!");
+        return;
+    }
 
-    // Validate financial information
-    if (!validateFinancialInformation()) return;
+    console.log("InvestWise AI initialized successfully.");
 
-    // Validate investment goals
-    if (!validateInvestmentGoals()) return;
+    investmentForm.addEventListener("submit", async function(event) {
 
-    // Validate consent
-    if (!validateConsent()) return;
+        event.preventDefault();
 
+        if (isSubmitting) return;
 
-    // Collect user information
-    let userData = collectFormData();
+        clearError();
 
-    // Convert financial values into numbers
-    userData = normalizeFinancialData(userData);
+        // Native HTML validation
+        if (!investmentForm.reportValidity()) return;
 
-    // Add submission timestamp
-    userData.submittedAt = new Date().toISOString();
+        // Custom validations
+        if (!validateFinancialInformation()) return;
+        if (!validateInvestmentGoals()) return;
+        if (!validateConsent()) return;
 
+        // Collect user information
+        let userData = collectFormData();
 
-    // Prevent multiple submissions
-    isSubmitting = true;
+        // Normalize financial values
+        userData = normalizeFinancialData(userData);
 
-    setSubmittingState(true);
+        // Add submission timestamp
+        userData.submittedAt = new Date().toISOString();
 
+        // Prevent duplicate submissions
+        isSubmitting = true;
+        setButtonState(true);
 
-    try {
+        try {
 
-        // Send data to n8n Webhook
-        const response = await fetch(WEBHOOK_URL, {
+            // ==================================
+            // 2. SEND DATA TO N8N
+            // ==================================
 
-            method: "POST",
+            const response = await fetch(WEBHOOK_URL, {
 
-            headers: {
-                "Content-Type": "text/plain"
-            },
+                method: "POST",
 
-            body: JSON.stringify(userData)
+                headers: {
+                    "Content-Type": "text/plain"
+                },
 
-        });
+                body: JSON.stringify(userData)
 
+            });
 
-        // Check HTTP response
-        if (!response.ok) {
-            throw new Error(
-                `Submission failed: HTTP ${response.status}`
+            // Check HTTP response
+            if (!response.ok) {
+                throw new Error(
+                    `Submission failed. HTTP ${response.status}`
+                );
+            }
+
+            // ==================================
+            // 3. CONFIRM N8N ACCEPTED REQUEST
+            // ==================================
+
+            // n8n Webhook must be configured to
+            // respond immediately.
+            //
+            // We do NOT wait for AI or Gmail.
+            // The remaining n8n workflow continues
+            // processing in the background.
+
+            console.log(
+                "InvestWise AI submission accepted by n8n."
             );
+
+            // ==================================
+            // 4. SHOW SUCCESS SCREEN
+            // ==================================
+
+            showSuccessMessage(userData.email);
+
         }
 
+        catch (error) {
 
-        // Read n8n response
-        const result = await response.json();
-
-
-        if (!result.success) {
-            throw new Error(
-                "Unable to process submission"
+            console.error(
+                "InvestWise AI submission error:",
+                error
             );
+
+            showError(
+                "We couldn't submit your information. " +
+                "Please check your connection and try again."
+            );
+
         }
 
+        finally {
 
-        console.log("Submission successful:", result);
+            isSubmitting = false;
+            setButtonState(false);
 
-
-        // Hide investment form
-        investmentForm.hidden = true;
-
-
-        // Display confirmation
-        const confirmation =
-            document.getElementById("confirmation");
-
-        confirmation.hidden = false;
-
-        confirmation.scrollIntoView({
-            behavior: "smooth"
-        });
-
-    }
-
-    catch (error) {
-
-        console.error("Submission error:", error);
-
-        alert(
-            "Unable to submit your information. Please try again."
-        );
-
-    }
-
-    finally {
-
-        isSubmitting = false;
-
-        if (!investmentForm.hidden) {
-            setSubmittingState(false);
         }
 
-    }
+    });
 
-});
+}
 
 
 // ==========================================
-// 3. FINANCIAL INFORMATION VALIDATION
+// 2. FINANCIAL VALIDATION
 // ==========================================
 
 function validateFinancialInformation() {
@@ -160,7 +163,6 @@ function validateFinancialInformation() {
         document.getElementById("monthlyInvestment").value
     );
 
-
     // Age validation
     if (
         !Number.isInteger(age) ||
@@ -168,13 +170,12 @@ function validateFinancialInformation() {
         age > 100
     ) {
 
-        alert(
+        showError(
             "Please enter a valid age between 18 and 100."
         );
 
         return false;
     }
-
 
     // Financial amount validation
     const amounts = [
@@ -188,49 +189,58 @@ function validateFinancialInformation() {
 
     if (
         amounts.some(
-            value => !Number.isFinite(value) || value < 0
+            value =>
+                !Number.isFinite(value) ||
+                value < 0
         )
     ) {
 
-        alert(
-            "Financial amounts must be valid non-negative numbers."
+        showError(
+            "Please enter valid non-negative financial amounts."
         );
 
         return false;
     }
 
-
-    // Available monthly surplus
+    // Monthly surplus validation
     const surplus = income - expenses;
+
+    if (surplus < 0) {
+
+        showError(
+            "Your expenses exceed your monthly income. Please review your details."
+        );
+
+        return false;
+    }
 
     if (monthlyInvestment > surplus) {
 
-        alert(
-            "Your monthly investment amount exceeds your income after expenses. Please review your information."
+        showError(
+            "Your monthly investment exceeds your available monthly surplus."
         );
 
         return false;
     }
 
-
     return true;
-
 }
 
 
 // ==========================================
-// 4. INVESTMENT GOALS VALIDATION
+// 3. INVESTMENT GOALS VALIDATION
 // ==========================================
 
 function validateInvestmentGoals() {
 
-    const selectedGoals = document.querySelectorAll(
-        'input[name="goals"]:checked'
-    );
+    const selectedGoals =
+        document.querySelectorAll(
+            'input[name="goals"]:checked'
+        );
 
     if (selectedGoals.length === 0) {
 
-        alert(
+        showError(
             "Please select at least one investment goal."
         );
 
@@ -238,12 +248,11 @@ function validateInvestmentGoals() {
     }
 
     return true;
-
 }
 
 
 // ==========================================
-// 5. CONSENT VALIDATION
+// 4. CONSENT VALIDATION
 // ==========================================
 
 function validateConsent() {
@@ -257,14 +266,16 @@ function validateConsent() {
     const disclaimerConsent =
         document.querySelector('[name="disclaimerConsent"]');
 
-
     if (
+        !dataConsent ||
+        !emailConsent ||
+        !disclaimerConsent ||
         !dataConsent.checked ||
         !emailConsent.checked ||
         !disclaimerConsent.checked
     ) {
 
-        alert(
+        showError(
             "Please complete all required consent confirmations."
         );
 
@@ -272,34 +283,34 @@ function validateConsent() {
     }
 
     return true;
-
 }
 
 
 // ==========================================
-// 6. COLLECT FORM DATA
+// 5. COLLECT FORM DATA
 // ==========================================
 
 function collectFormData() {
 
-    const formData = new FormData(investmentForm);
+    const investmentForm =
+        document.getElementById("investmentForm");
 
-    const userData = Object.fromEntries(
-        formData.entries()
-    );
+    const formData =
+        new FormData(investmentForm);
 
+    const userData =
+        Object.fromEntries(formData.entries());
 
     // Collect all selected investment goals
-    userData.goals = formData.getAll("goals");
-
+    userData.goals =
+        formData.getAll("goals");
 
     return userData;
-
 }
 
 
 // ==========================================
-// 7. NORMALIZE FINANCIAL DATA
+// 6. NORMALIZE FINANCIAL DATA
 // ==========================================
 
 function normalizeFinancialData(userData) {
@@ -316,37 +327,278 @@ function normalizeFinancialData(userData) {
 
     ];
 
-
     numericFields.forEach(field => {
 
         userData[field] = Number(userData[field]);
 
     });
 
-
     return userData;
-
 }
 
 
 // ==========================================
-// 8. SUBMIT BUTTON STATE
+// 7. SUBMIT BUTTON STATE
 // ==========================================
 
-function setSubmittingState(state) {
+function setButtonState(state) {
+
+    const investmentForm =
+        document.getElementById("investmentForm");
+
+    if (!investmentForm) return;
 
     const submitButton =
         investmentForm.querySelector(
             'button[type="submit"]'
         );
 
+    if (!submitButton) return;
 
     submitButton.disabled = state;
 
     submitButton.textContent = state
-
-        ? "Processing..."
-
+        ? "Submitting..."
         : "Generate My Investment Report";
+}
+
+
+// ==========================================
+// 8. SHOW ERROR MESSAGE
+// ==========================================
+
+function showError(message) {
+
+    let errorBox =
+        document.getElementById("formError");
+
+    if (!errorBox) {
+
+        errorBox =
+            document.createElement("div");
+
+        errorBox.id = "formError";
+
+        errorBox.style.cssText = `
+            background: #fff1f0;
+            color: #b42318;
+            padding: 15px;
+            margin: 20px auto;
+            border: 1px solid #fecdca;
+            border-radius: 8px;
+            max-width: 850px;
+            line-height: 1.6;
+        `;
+
+        const form =
+            document.getElementById("investmentForm");
+
+        if (form && form.parentNode) {
+            form.parentNode.insertBefore(errorBox, form);
+        }
+
+    }
+
+    errorBox.textContent = message;
+
+    errorBox.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+
+// ==========================================
+// 9. CLEAR ERROR MESSAGE
+// ==========================================
+
+function clearError() {
+
+    const errorBox =
+        document.getElementById("formError");
+
+    if (errorBox) {
+        errorBox.remove();
+    }
+}
+
+
+// ==========================================
+// 10. PROFESSIONAL SUCCESS SCREEN
+// ==========================================
+
+function showSuccessMessage(email) {
+
+    const form =
+        document.getElementById("investmentForm");
+
+    // Create confirmation section if missing
+    let confirmation =
+        document.getElementById("confirmation");
+
+    if (!confirmation) {
+
+        confirmation =
+            document.createElement("section");
+
+        confirmation.id = "confirmation";
+
+        if (form && form.parentNode) {
+
+            form.parentNode.insertBefore(
+                confirmation,
+                form.nextSibling
+            );
+
+        } else {
+
+            document.body.appendChild(confirmation);
+
+        }
+    }
+
+    // Hide the original form
+    if (form) {
+        form.hidden = true;
+    }
+
+    // Success screen HTML
+    confirmation.innerHTML = `
+
+        <div class="success-card">
+
+            <div class="success-icon">
+
+                <svg
+                    viewBox="0 0 180 180"
+                    role="img"
+                    aria-label="Submission successful"
+                >
+
+                    <circle
+                        cx="90"
+                        cy="90"
+                        r="72"
+                        fill="none"
+                        stroke="#83cc8b"
+                        stroke-width="15"
+                        stroke-dasharray="390 70"
+                        transform="rotate(-45 90 90)"
+                        stroke-linecap="round"
+                    />
+
+                    <path
+                        d="M53 91 L78 116 L137 54"
+                        fill="none"
+                        stroke="#83cc8b"
+                        stroke-width="15"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+
+                </svg>
+
+            </div>
+
+            <h2>Thank you!</h2>
+
+            <p class="success-main">
+                Your submission has been received successfully.
+            </p>
+
+            <div class="success-email-box">
+
+                <div class="success-mail-icon">
+                    ✉
+                </div>
+
+                <div>
+
+                    <strong>What's next?</strong>
+
+                    <p>
+                        Our AI system is preparing your
+                        financial assessment report.
+                        Please check your inbox shortly.
+                    </p>
+
+                    <p class="success-email-address"></p>
+
+                </div>
+
+            </div>
+
+            <p class="success-note">
+                Please check your spam or promotions folder
+                if you don't see the email in your inbox.
+            </p>
+
+            <button
+                type="button"
+                class="success-home-button"
+            >
+                Done
+            </button>
+
+        </div>
+
+    `;
+
+    // Display email safely
+    const emailElement =
+        confirmation.querySelector(
+            ".success-email-address"
+        );
+
+    if (emailElement && email) {
+
+        emailElement.textContent =
+            "Report will be sent to: " + email;
+
+    }
+
+    // Done button
+    const doneButton =
+        confirmation.querySelector(
+            ".success-home-button"
+        );
+
+    if (doneButton) {
+
+        doneButton.addEventListener("click", function() {
+
+            window.location.reload();
+
+        });
+
+    }
+
+    // Show confirmation
+    confirmation.hidden = false;
+
+    confirmation.scrollIntoView({
+
+        behavior: "smooth",
+        block: "center"
+
+    });
+
+}
+
+
+// ==========================================
+// 11. START APPLICATION
+// ==========================================
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeInvestWise
+    );
+
+} else {
+
+    initializeInvestWise();
 
 }

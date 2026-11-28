@@ -1,4 +1,3 @@
-
 /* =================================
    01. GLOBAL STYLES
 ================================= */
@@ -13,9 +12,8 @@
     --muted: #627d98;
     --border: #d9e2ec;
     --success: #15803d;
-
+    --danger: #b42318;
     --shadow: 0 8px 30px rgba(16, 42, 67, 0.07);
-
     --radius: 12px;
 }
 
@@ -47,11 +45,20 @@ select {
     font: inherit;
 }
 
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
 .container {
     width: min(1120px, 90%);
     margin: 0 auto;
 }
-
 
 /* =================================
    02. NAVIGATION
@@ -69,10 +76,10 @@ nav {
     width: min(1120px, 90%);
     margin: auto;
     min-height: 75px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 20px;
 }
 
 .logo {
@@ -83,6 +90,7 @@ nav {
 
 nav ul {
     display: flex;
+    align-items: center;
     list-style: none;
     gap: 30px;
 }
@@ -97,7 +105,7 @@ nav ul a:hover {
     color: var(--primary);
 }
 
-nav > a {
+nav > a:last-child {
     background: var(--primary);
     color: var(--white);
     padding: 11px 20px;
@@ -106,10 +114,9 @@ nav > a {
     transition: 0.3s;
 }
 
-nav > a:hover {
+nav > a:last-child:hover {
     background: var(--primary-dark);
 }
-
 
 /* =================================
    03. HERO SECTION
@@ -118,19 +125,12 @@ nav > a:hover {
 #home {
     min-height: 500px;
     padding: 110px 20px;
-
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     text-align: center;
-
-    background: linear-gradient(
-        135deg,
-        #e6f4f1,
-        #f5f8fa
-    );
+    background: linear-gradient(135deg, #e6f4f1, #f5f8fa);
 }
 
 #home h1 {
@@ -142,7 +142,7 @@ nav > a:hover {
 }
 
 #home p {
-    max-width: 650px;
+    max-width: 700px;
     color: var(--muted);
     font-size: 18px;
     margin-bottom: 30px;
@@ -162,7 +162,6 @@ nav > a:hover {
     background: var(--primary-dark);
     transform: translateY(-2px);
 }
- 
 
 /* =================================
    04. ABOUT SECTION
@@ -181,12 +180,11 @@ nav > a:hover {
 }
 
 #about p {
-    max-width: 750px;
+    max-width: 780px;
     margin: auto;
     color: var(--muted);
     font-size: 17px;
 }
-
 
 /* =================================
    05. ASSESSMENT SECTION
@@ -218,13 +216,12 @@ nav > a:hover {
 }
 
 fieldset {
+    min-width: 0;
     background: var(--white);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-
     padding: 30px;
     margin-bottom: 25px;
-
     box-shadow: var(--shadow);
 }
 
@@ -235,7 +232,7 @@ legend {
     padding: 0 10px;
 }
 
-fieldset > label {
+fieldset > label:not(.choice-label) {
     display: block;
     font-weight: 600;
     margin: 18px 0 8px;
@@ -255,93 +252,149 @@ input[type="text"],
 input[type="email"],
 input[type="number"],
 select {
+    display: block;
     width: 100%;
+    min-height: 48px;
     padding: 13px 14px;
-
     border: 1px solid var(--border);
     border-radius: 8px;
-
     background: var(--white);
     color: var(--text);
-
     outline: none;
-    transition: 0.3s;
+    transition: border-color 0.3s, box-shadow 0.3s;
 }
 
 input:focus,
 select:focus {
     border-color: var(--primary);
-
-    box-shadow: 0 0 0 3px
-        rgba(15, 118, 110, 0.12);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
 }
 
 input::placeholder {
     color: #9fb3c8;
 }
 
-/* Checkboxes */
-
-input[type="checkbox"] {
-    accent-color: var(--primary);
-    margin-right: 8px;
-    width: 16px;
-    height: 16px;
-    vertical-align: middle;
+.choice-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 13px 0;
+    color: var(--text);
+    font-weight: 400;
+    cursor: pointer;
 }
 
-/* Checkbox labels */
+input[type="checkbox"] {
+    flex: 0 0 auto;
+    accent-color: var(--primary);
+    width: 17px;
+    height: 17px;
+    margin-top: 4px;
+}
 
-fieldset label:has(input[type="checkbox"]) {
-    display: block;
-    font-weight: 400;
-    margin: 14px 0;
+.disclaimer-text {
+    padding: 14px 16px;
+    background: #f0f7f6;
+    border-left: 4px solid var(--primary);
+    border-radius: 6px;
 }
 
 /* =================================
-   07. BUTTON AND CONFIRMATION
+   07. BUTTONS
 ================================= */
 
-button[type="submit"] {
+button[type="submit"],
+#newAssessmentButton {
     width: 100%;
     padding: 16px;
-
     border: none;
     border-radius: 8px;
-
     background: var(--primary);
     color: var(--white);
-
     font-size: 17px;
     font-weight: 700;
-
-    cursor: pointer;
-    transition: 0.3s;
+    transition: background 0.3s, transform 0.3s;
 }
 
-button[type="submit"]:hover {
+button[type="submit"]:hover,
+#newAssessmentButton:hover {
     background: var(--primary-dark);
     transform: translateY(-2px);
 }
 
-#confirmation {
+/* =================================
+   08. FORM ERROR MESSAGE
+================================= */
+
+.form-message {
     max-width: 850px;
-    margin: 30px auto;
-    padding: 30px;
-
-    text-align: center;
-
-    background: #ecfdf5;
-    border: 1px solid #86efac;
-    border-radius: var(--radius);
+    margin: 0 auto 18px;
+    padding: 14px 16px;
+    color: var(--danger);
+    background: #fff1f0;
+    border: 1px solid #fecdca;
+    border-radius: 8px;
 }
 
-#confirmation[hidden] {
+.form-message[hidden] {
     display: none;
 }
 
 /* =================================
-   08. FOOTER
+   09. SUCCESS CONFIRMATION
+================================= */
+
+.confirmation-card {
+    max-width: 700px;
+    margin: 35px auto;
+    padding: 42px 30px;
+    text-align: center;
+    background: var(--white);
+    border: 1px solid #b7e4cc;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+
+.confirmation-card[hidden] {
+    display: none;
+}
+
+.success-icon {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 20px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e8f7ef;
+    color: var(--success);
+    font-size: 44px;
+    font-weight: 700;
+}
+
+.confirmation-card h2 {
+    color: var(--navy);
+    margin-bottom: 12px;
+}
+
+.confirmation-card p {
+    color: var(--muted);
+    margin: 9px 0;
+}
+
+.confirmation-email {
+    color: var(--primary) !important;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+#newAssessmentButton {
+    max-width: 280px;
+    margin-top: 22px;
+}
+
+/* =================================
+   10. FOOTER
 ================================= */
 
 footer {
@@ -358,13 +411,10 @@ footer p {
 }
 
 /* =================================
-   09. RESPONSIVE DESIGN
+   11. RESPONSIVE DESIGN
 ================================= */
 
-/* Tablets */
-
 @media (max-width: 768px) {
-
     nav {
         flex-wrap: wrap;
         padding: 15px 0;
@@ -390,14 +440,9 @@ footer p {
     fieldset {
         padding: 22px;
     }
-
 }
 
-
-/* Mobile phones */
-
 @media (max-width: 480px) {
-
     nav {
         flex-direction: column;
         align-items: flex-start;
@@ -408,7 +453,7 @@ footer p {
         gap: 12px;
     }
 
-    nav > a {
+    nav > a:last-child {
         width: 100%;
         text-align: center;
     }
@@ -439,4 +484,148 @@ footer p {
         font-size: 18px;
     }
 
+    .confirmation-card {
+        padding: 30px 18px;
+    }
+}
+
+
+
+/* =====================================
+   INVESTWISE AI - SUCCESS SCREEN
+===================================== */
+
+#confirmation {
+    width: 100%;
+    padding: 55px 20px;
+    background: #ffffff;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.success-card {
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 35px 28px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-sizing: border-box;
+    animation: successFadeIn 0.5s ease;
+}
+
+.success-icon {
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 12px;
+}
+
+.success-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.success-card h2 {
+    margin: 12px 0;
+    color: #17233d;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.success-main {
+    margin: 0 0 28px;
+    color: #536176;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.success-email-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 20px;
+    text-align: left;
+    background: #f4f8f5;
+    border: 1px solid #e1eee3;
+    border-radius: 12px;
+}
+
+.success-mail-icon {
+    font-size: 25px;
+    color: #399b56;
+}
+
+.success-email-box strong {
+    display: block;
+    margin-bottom: 7px;
+    color: #243047;
+    font-size: 16px;
+}
+
+.success-email-box p {
+    margin: 0 0 8px;
+    color: #596779;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.success-email-box .success-email-address {
+    margin-top: 8px;
+    color: #268347;
+    font-weight: 600;
+}
+
+.success-note {
+    margin: 18px 0;
+    color: #778295;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.success-home-button {
+    margin-top: 12px;
+    padding: 12px 35px;
+    border: none;
+    border-radius: 8px;
+    background: #25884b;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.success-home-button:hover {
+    background: #1c6f3c;
+}
+
+@keyframes successFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 600px) {
+    #confirmation {
+        padding: 30px 12px;
+    }
+
+    .success-card {
+        padding: 25px 16px;
+    }
+
+    .success-icon {
+        width: 145px;
+        height: 145px;
+    }
+
+    .success-card h2 {
+        font-size: 26px;
+    }
 }
