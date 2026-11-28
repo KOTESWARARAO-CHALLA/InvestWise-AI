@@ -95,14 +95,7 @@ nav ul a:hover {
     color: var(--primary);
 }
 
-nav > a {
-    background: var(--primary);
-    color: var(--white);
-    padding: 11px 20px;
-    border-radius: 8px;
-    font-weight: 600;
-    transition: 0.3s;
-}
+
 
 nav > a:hover {
     background: var(--primary-dark);
