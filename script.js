@@ -4,8 +4,7 @@
 // ==========================================
 
 // n8n Webhook URL - TESTING
-const WEBHOOK_URL =
-    "https://koti.app.n8n.cloud/webhook-test/investwise-submission";
+const WEBHOOK_URL = "https://koti.app.n8n.cloud/webhook/investwise-submission";
 
 // For production, use:
 // https://koti.app.n8n.cloud/webhook/investwise-submission
